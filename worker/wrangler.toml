@@ -1,0 +1,20 @@
+# Cloudflare Worker that answers visitor questions about Dnyanesh with Google Gemini.
+# The Gemini key is a Worker secret (GEMINI_API_KEY), never in this file or the website.
+name = "portfolio-chat"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Lets src/index.js import the system prompt as a plain string.
+rules = [{ type = "Text", globs = ["**/*.md"], fallthrough = true }]
+
+[vars]
+# Pages allowed to call this Worker, comma-separated.
+ALLOWED_ORIGINS = "https://dnyanesh-nerkar.github.io,http://localhost:3000"
+# Gemini text model. Change here if Google retires it.
+GEMINI_MODEL = "gemini-3.8-flash"
+
+# Per-visitor limit so one person can't use up the free Gemini quota.
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
