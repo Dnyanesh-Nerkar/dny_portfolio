@@ -12,6 +12,16 @@ const SUGGESTIONS = ["What does Dnyanesh do now?", "Which MDM tools has he used?
 const MAX_CHARS = 1000; // matches the Worker's limit
 const HISTORY = 20; // messages sent with each question; the Worker drops anything older
 
+// Gemini answers with light Markdown. Show **bold** as bold and "* " / "- " bullets as "• "; everything else stays plain text.
+function FormattedReply({ text }: { text: string }) {
+  const cleaned = text.replace(/^[ \t]*[*-][ \t]+/gm, "• ");
+  return (
+    <>
+      {cleaned.split(/\*\*(.+?)\*\*/g).map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part))}
+    </>
+  );
+}
+
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -136,7 +146,7 @@ export function ChatWidget() {
                 }
               >
                 <span className="sr-only">{message.role === "user" ? "You: " : "Assistant: "}</span>
-                {message.content}
+                {message.role === "user" ? message.content : <FormattedReply text={message.content} />}
               </p>
             ))}
             {pending && <p className="text-sm text-muted">Thinking…</p>}
