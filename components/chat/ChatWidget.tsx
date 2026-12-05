@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
+import { FormattedReply } from "./FormattedReply";
 
 // Address of the Cloudflare Worker (worker/) that holds the Gemini key. Unset means no chat button.
 const chatUrl = process.env.NEXT_PUBLIC_CHAT_URL ?? "";
@@ -22,8 +23,13 @@ export function ChatWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
+  // Show the start of a new answer (long lists would otherwise open at their last line); otherwise stay at the bottom.
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    const list = listRef.current;
+    if (!list) return;
+    const last = Array.from(list.querySelectorAll<HTMLElement>("[data-message]")).at(-1);
+    const answerJustArrived = !pending && messages.at(-1)?.role === "assistant" && last;
+    list.scrollTo({ top: answerJustArrived ? last.offsetTop - 12 : list.scrollHeight });
   }, [messages, pending]);
 
   useEffect(() => {
@@ -88,7 +94,7 @@ export function ChatWidget() {
           id="profile-chat"
           role="dialog"
           aria-label="Ask about Dnyanesh"
-          className="fixed bottom-24 right-4 z-40 flex h-[min(34rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card border border-border bg-bg shadow-2xl"
+          className="fixed bottom-24 right-4 z-40 flex h-[min(34rem,calc(100dvh-8rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card border border-border bg-bg shadow-2xl"
         >
           <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
             <div>
@@ -108,7 +114,7 @@ export function ChatWidget() {
             </button>
           </div>
 
-          <div ref={listRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div ref={listRef} aria-live="polite" className="relative flex-1 space-y-3 overflow-y-auto px-4 py-4">
             <p className="max-w-[85%] rounded-lg border border-border bg-surface px-3 py-2 text-sm">
               Hi! Ask me about Dnyanesh&apos;s experience, skills, projects or education.
             </p>
@@ -126,19 +132,27 @@ export function ChatWidget() {
                 ))}
               </div>
             )}
-            {messages.map((message, index) => (
-              <p
-                key={index}
-                className={
-                  message.role === "user"
-                    ? "ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-lg bg-accent px-3 py-2 text-sm text-on-accent"
-                    : "w-fit max-w-[85%] whitespace-pre-wrap rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-                }
-              >
-                <span className="sr-only">{message.role === "user" ? "You: " : "Assistant: "}</span>
-                {message.content}
-              </p>
-            ))}
+            {messages.map((message, index) =>
+              message.role === "user" ? (
+                <p
+                  key={index}
+                  data-message
+                  className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-lg bg-accent px-3 py-2 text-sm text-on-accent"
+                >
+                  <span className="sr-only">You: </span>
+                  {message.content}
+                </p>
+              ) : (
+                <div
+                  key={index}
+                  data-message
+                  className="w-fit max-w-[92%] rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm leading-relaxed"
+                >
+                  <span className="sr-only">Assistant: </span>
+                  <FormattedReply text={message.content} />
+                </div>
+              ),
+            )}
             {pending && <p className="text-sm text-muted">Thinking…</p>}
           </div>
 
