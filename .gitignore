@@ -37,3 +37,7 @@ next-env.d.ts
 
 # saved reference pages (not part of the site)
 /Portfolio website design document*
+
+# Cloudflare Worker local state and secrets
+/worker/.wrangler/
+/worker/.dev.vars
