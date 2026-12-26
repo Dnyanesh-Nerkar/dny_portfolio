@@ -14,6 +14,8 @@ The key never reaches the website. The Worker only answers requests from the sit
 
 ## One-time setup
 
+In local development (`http://localhost:3000`), the chat uses the deployed Worker automatically. Production builds still require the `CHAT_URL` repository variable; without it, the chat button is hidden.
+
 ### 1. Cloudflare
 1. Sign up at <https://dash.cloudflare.com/sign-up> (free, no card or domain needed).
 2. Open **Workers & Pages** once. If asked, pick a `workers.dev` subdomain (for example your name). Your Worker will live at `https://portfolio-chat.<subdomain>.workers.dev`.
@@ -57,4 +59,5 @@ Then **Actions → Deploy to GitHub Pages → Run workflow**. The button appears
 ## Free tier notes
 
 - Gemini's free tier has per-minute and per-day request caps. When they are hit, visitors see "Lots of questions right now".
+- Gemini requests use minimal reasoning and time out after 45 seconds; visitors can retry if the service is slow.
 - On the free tier Google may use prompts and answers to improve its products. The prompt holds only public résumé facts; visitors' questions are sent too. Enabling billing on the key stops that.

@@ -41,16 +41,26 @@ const worker = {
       return json({ error: "Invalid request" }, 400, cors);
     }
 
-    const response = await fetch(`${GEMINI_URL}/${env.GEMINI_MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-        // Includes any thinking the model does, so leave room beyond the 2–4 sentence answer.
-        generationConfig: { maxOutputTokens: 2048 },
-      }),
-    });
+    let response;
+    try {
+      response = await fetch(`${GEMINI_URL}/${env.GEMINI_MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        signal: AbortSignal.timeout(45000),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+          generationConfig: {
+            maxOutputTokens: 1024,
+            thinkingConfig: { thinkingLevel: "minimal" },
+          },
+        }),
+      });
+    } catch (error) {
+      const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+      console.error(timedOut ? "Gemini request timed out" : "Gemini request failed", error);
+      return json({ error: timedOut ? "timeout" : "upstream" }, timedOut ? 504 : 502, cors);
+    }
 
     if (!response.ok) {
       console.error("Gemini error", response.status, (await response.text()).slice(0, 500));
