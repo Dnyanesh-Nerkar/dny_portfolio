@@ -59,5 +59,5 @@ Then **Actions → Deploy to GitHub Pages → Run workflow**. The button appears
 ## Free tier notes
 
 - Gemini's free tier has per-minute and per-day request caps. When they are hit, visitors see "Lots of questions right now".
-- Gemini requests use minimal reasoning and time out after 45 seconds; visitors can retry if the service is slow.
+- Gemini requests use low reasoning and time out after 45 seconds; visitors can retry if the service is slow.
 - On the free tier Google may use prompts and answers to improve its products. The prompt holds only public résumé facts; visitors' questions are sent too. Enabling billing on the key stops that.
