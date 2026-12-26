@@ -50,10 +50,7 @@ const worker = {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-          generationConfig: {
-            maxOutputTokens: 1024,
-            thinkingConfig: { thinkingLevel: "low" },
-          },
+          generationConfig: { maxOutputTokens: 1024 },
         }),
       });
     } catch (error) {
