@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { FormattedReply } from "./FormattedReply";
 
-// Address of the Cloudflare Worker (worker/) that holds the Gemini key. Unset means no chat button.
-const chatUrl = process.env.NEXT_PUBLIC_CHAT_URL ?? "";
+// The Worker allows localhost for development; production stays opt-in via NEXT_PUBLIC_CHAT_URL.
+const chatUrl =
+  process.env.NEXT_PUBLIC_CHAT_URL ??
+  (process.env.NODE_ENV === "development" ? "https://portfolio-chat.dnyaneshnerkar6.workers.dev" : "");
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -62,9 +64,9 @@ export function ChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next.slice(-HISTORY) }),
       });
-      const data = (await response.json().catch(() => ({}))) as { reply?: string };
+      const data = (await response.json().catch(() => ({}))) as { reply?: string; error?: string };
       if (!response.ok || !data.reply) {
-        throw new Error(response.status === 429 ? "busy" : "failed");
+        throw new Error(response.status === 429 ? "busy" : data.error === "timeout" ? "timeout" : "failed");
       }
       setMessages([...next, { role: "assistant", content: data.reply }]);
     } catch (err) {
@@ -74,6 +76,8 @@ export function ChatWidget() {
       setError(
         err instanceof Error && err.message === "busy"
           ? "Lots of questions right now. Please wait a minute and try again."
+          : err instanceof Error && err.message === "timeout"
+            ? "That's taking longer than expected. Please try again in a moment."
           : "Sorry, I couldn't answer just now. Please try again.",
       );
     } finally {
