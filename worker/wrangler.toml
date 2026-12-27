@@ -11,7 +11,7 @@ rules = [{ type = "Text", globs = ["**/*.md"], fallthrough = true }]
 # Pages allowed to call this Worker, comma-separated.
 ALLOWED_ORIGINS = "https://dnyanesh-nerkar.github.io,http://localhost:3000"
 # Gemini text model. Change here if Google retires it.
-GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # Per-visitor limit so one person can't use up the free Gemini quota.
 [[ratelimits]]
